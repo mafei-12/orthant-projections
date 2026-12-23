@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,xeCJK,amsmath,amssymb,amsthm,geometry,xcolor,graphicx,booktabs,hyperref}
+\geometry{left=21.1mm,right=21.1mm,top=23.5mm,bottom=23mm}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+\setCJKmainfont[BoldFont=SimHei]{SimSun}
+\setCJKsansfont[BoldFont={Microsoft YaHei Bold}]{Microsoft YaHei}
+\definecolor{ink}{HTML}{173247}
+\definecolor{teal}{HTML}{006D67}
+\definecolor{slate}{HTML}{455F70}
+\definecolor{rust}{HTML}{A83F23}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+pdftitle={无条件凸体的正象限投影比},pdfauthor={OpenAI Codex}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.27}
+\raggedbottom
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\EE}{\mathcal R}
+\newcommand{\B}{\mathcal B}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\bighead}[2]{{\noindent\sffamily\bfseries\fontsize{18}{24}\selectfont\color{ink}\textcolor{teal}{#1}\hspace{10pt}#2\par}\vspace{5pt}}
+\newcommand{\subh}[1]{\par\addvspace{8pt}{\sffamily\bfseries\fontsize{12.2}{16}\selectfont\color{teal}#1\par}\nobreak}
+\newcommand{\lab}[1]{{\sffamily\bfseries\color{teal}#1}\hspace{.55em}}
+\newcommand{\fin}{\unskip\nobreak\hfill\ensuremath{\color{teal}\square}\par}
+\newcommand{\figcap}[2]{{\small\sffamily\color{slate}\textcolor{teal}{\bfseries 图 #1}\hspace{.7em}#2\par}}
+\newcommand{\sect}[2]{\newpage\bighead{#1}{#2}}
+\begin{document}
+\color{ink}
+\fontsize{11.5}{14.1}\selectfont
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+{\sffamily\bfseries\fontsize{24}{31}\selectfont 无条件凸体的正象限投影比\par}
+{\sffamily\fontsize{12.5}{17}\selectfont\color{teal} 最小维数反例、单纯形情形的最优常数与精确渐近式\par}
+\vspace{4pt}
+\lab{摘要}一个四维平行多面体在某个平面上的投影面积，是其正象限部分投影面积的 $5$ 倍。这否定了 Fradelizi、Manui、Meyer 与 Ndiaye 的猜想 3 [1]。我们刻画所有可能产生反例的维数对，并把最优常数化为投影空间内的极值问题。当正象限的像是单纯形时，求出最优比值 $C_n$，证明达到它至少需要 $n(n+1)$ 个坐标，并证明 $\lim C_n^{1/n}=3.573711\ldots$，同时给出渐近式的首项系数。
+
+\subh{1 \quad 两个菱形就能产生的反例}
+设凸体 $K\subset\R^m$ 在各坐标独立变号下不变，记 $K_+=K\cap[0,\infty)^m$。对 $n$ 维子空间 $E$，以 $P_E$ 表示正交投影，以 $|\cdot|$ 表示目标空间的体积。[1] 的猜想 3 断言
+\[
+             \frac{|P_E K|}{|P_E K_+|}\le 2^n. \tag{1}
+\]
+可用任意满射 $T:\R^m\to\R^n$ 算这个比值。取 $E=(\ker T)^\perp$，则 $T=(T|_E)P_E$，两个体积都乘以 $|\det(T|_E)|$。下文称这比值为 $r(K,T)$。
+
+令 $B=\{(s,t): |s|+|t|\le1\}$，取 $K=B\times B$ 和
+\[
+       T=\begin{pmatrix}1&0&-1&-1\\0&1&0&1\end{pmatrix}.
+\]
+正象限两块的像分别是 $\Delta=\conv\{0,e_1,e_2\}$ 和 $\Delta-e_1$，故 $TK_+=2\Delta-e_1$。整个像是 $B$ 和 $\conv\{\pm e_1,\pm(e_2-e_1)\}$ 的 Minkowski 和。各取一个顶点相加，再对 $16$ 个和取凸包，即得右图。
+
+\begin{center}\vspace{-3pt}
+\includegraphics[width=.94\linewidth]{tmp/pdfs/example.pdf}
+\end{center}\vspace{-8pt}
+\figcap{1}{两图使用同一组线性坐标。右图虚线是左图的三角形。}
+右图也可以直接由四条带状区域的交验证。用 $(s,t)$ 记像平面的坐标，$16$ 个点都满足
+\[
+ |s|\le2,\qquad |s+t|\le2,\qquad |s-t|\le3,\qquad |s+2t|\le3 .
+\]
+这些区域的交恰有图中的八个顶点，且各点都是顶点和。按图中逆时针顺序计算相邻顶点的行列式之和，左图为 $4$，右图为 $20$。所以两面积为 $2$ 和 $10$，比值为 $\mathbf{5>4}$。在正交坐标下，两面积都要再除以 $\sqrt{\det(TT^\mathsf T)}=\sqrt5$。
+
+\sect{2}{哪些维数会失败}
+\lab{定理 1}对固定的 $1\le n\le m$，式 (1) 对所有无条件凸体和所有 $n$ 维子空间成立，当且仅当 $n=1$ 或 $m-n\le1$。其余维数都有平行多面体反例。
+
+\lab{证明}给第 1 节的例子附加 $n-2$ 个区间 $[-1,1]$ 并保留这些坐标，再附加 $m-n-2$ 个这样的区间并忽略它们。所得比值是 $5\cdot 2^{n-2}$。菱形本身是平行四边形，故构造的凸体是平行多面体。
+
+其余情形也可直接验证，其中直线和超平面的结论见 [1, 命题 3、4]。若 $n=m$，各象限等体积。若 $n=1$，写 $x=x^+-x^-$，其中 $x_i^\pm=\max\{\pm x_i,0\}$。无条件性与凸性给出 $x^\pm\in K_+$，因而 $TK\subset TK_+-TK_+$，后者是长度加倍的区间。
+
+若 $n=m-1$，可由内部无条件多面体逼近 $K$。例如取有限点网及其全部变号像的凸包，正象限部分也收敛，因为取逐坐标绝对值不增大距离。令 $v$ 为投影超平面的单位法向量，$F$ 遍历 $K_+$ 不在坐标超平面上的面片，外单位法向量为 $\nu$，写 $a_i=v_i\nu_i$。用 $|F|_{m-1}$ 记面片面积。由沿 $v$ 方向的直线几乎处处从边界进出各一次，得
+\begin{align*}
+ |P_{v^\perp}K|&=2^{m-1}\sum_F |F|_{m-1}\,\E\big|\textstyle\sum_i\varepsilon_i a_i\big|,\\
+ |P_{v^\perp}K_+|&=\tfrac12\sum_F |F|_{m-1}
+ \big(\big|\textstyle\sum_i a_i\big|+\textstyle\sum_i|a_i|\big).
+\end{align*}
+这里 $\varepsilon_i$ 为独立均匀符号。对非坐标面，取其位于开正象限内的一点，沿任一负坐标方向稍作移动后仍在体内，故 $\nu_i\ge0$。闭多面体的面积加权法向量和为零，因此法向量为 $-e_i$ 的坐标面面积是 $\sum_F|F|_{m-1}\nu_i$，代入即得第二行。把符号和按 $a_i$ 的正负分为 $X,Y$ 两组，利用对称性有
+\[
+ \E|X+Y|=\E\max(|X|,|Y|)\le\max\Big\{\sum a_i^+,\sum a_i^-\Big\}
+ =\tfrac12\Big(\big|\textstyle\sum a_i\big|+\textstyle\sum |a_i|\Big).
+\]
+代回即得式 (1)。\fin
+
+\subh{正象限的像决定了什么}
+设 $D\subset\R^n$ 为包含原点的凸体，定义
+\[
+ \EE(D)=\{u-v:\ u,v,u+v\in D\}. \tag{2}
+\]
+它是紧凸集，在原点中心对称，且 $D\subset\EE(D)\subset D-D$。若 $D=TK_+$，则对 $x\in K$ 取 $u=Tx^+$、$v=Tx^-$，得到 $u+v=T|x|\in D$。因此
+\[
+                    TK\ \subset\ \EE(TK_+). \tag{3}
+\]
+这个包含关系保留了两个向量之和也必须可行的限制。下一节证明，对每一个多面体 $D$，都可以同时实现 (2) 中的全部差向量。
+
+\sect{3}{把极值问题降到投影空间}
+\lab{定理 2}固定 $n$ 并允许任意有限的环境维数。则
+\[
+ \B_n:=\sup_{m,K,T} r(K,T)
+   =\max_{0\in D\subset\R^n}\frac{|\EE(D)|}{|D|}. \tag{4}
+\]
+其中 $D$ 遍历凸体。若 $D$ 是多面体，可以同时做到 $TK_+=D$ 和 $TK=\EE(D)$。
+
+\lab{证明}对多面体 $D$，考虑所有满足 $u,v,u+v\in D$ 的二元组组成的多面体，列出其顶点 $(u_j,v_j)$。每一对分配两个不同的坐标，令 $T$ 把相应基向量送到 $u_j,v_j$。在每一对坐标平面中取单位正方形 $[-1,1]^2$，令 $K$ 为这些正方形的凸包。它具有非空内部且无条件。其正象限部分等于各 $[0,1]^2$ 的凸包，因为各块的无穷范数之和至多为 $1$。
+
+每个正方形的正部投到 $\conv\{0,u_j,v_j,u_j+v_j\}\subset D$。所有 $u_j$ 的凸包就是 $D$，因为二元组多面体的第一投影是 $D$。又 $TK$ 含有所有 $u_j-v_j$，由 (3) 得到所需的两个等式。
+
+用包含 $D$ 的多面体从外逼近，使其体积趋于 $|D|$。式 (2) 对包含关系单调，结合 (3) 可得两个上确界相同。为见右侧取到最大值，对极大化序列中的每个凸体取最大体积内接单纯形，作线性变换，使从一个顶点 $z$ 出发的 $n$ 条边向量为标准基。用任一点替换另一顶点，行列式绝对值不能增大，故变换后的凸体在 $z+[-1,1]^n$ 内。因它含 $0$，必在 $[-2,2]^n$ 内。取 Hausdorff 收敛子列 [3]，极限仍包含一个标准单纯形的平移。若 $D_j\to D$，则 $\EE(D_j)$ 的任意收敛点列的极限属于 $\EE(D)$，只需对式 (2) 中的 $u_j,v_j$ 再取子列。这给出分子的上半连续性，而分母连续且为正。\fin
+
+\subh{即使再要求坐标置换不变}
+\lab{定理 3}在式 (4) 左侧加上对一切坐标置换不变的要求，$\B_n$ 不变。
+
+\lab{证明}给定 $K\subset\R^m$，令 $a=\min_i\max_K |x_i|>0$，$b=\max_{x\in K}\|x\|_\infty$。取整数 $L>1$，把 $x_i$ 替换为 $N_i=L^{2i}$ 个 $c_i x_i$，其中 $c_i=L^{-i}$，得到向量 $Jx$。令 $W$ 为所有 $Jx$（$x\in K$）的置换、变号像的凸包。它包含各坐标方向的非退化线段。令 $S$ 把第 $i$ 块的平均值除以 $c_i$，则 $SJ=I$。
+
+对任一生成元，第 $i$ 块中来自原块 $i$ 的贡献绝对值至多 $|x_i|$，这些自身贡献组成的向量属于 $K$。其余贡献绝对值之和至多
+\[
+ b\sum_{j\ne i}\frac{c_j}{c_i}\min(1,N_j/N_i)
+ \le b\sum_{j\ne i} L^{-|j-i|}\le\frac{2b}{L-1}.
+\]
+因 $(a/m)[-1,1]^m\subset K$，有 $K\subset SW\subset(1+\eta)K$，其中 $\eta=2bm/(a(L-1))$。由 $S,J$ 保持非负性，同样有 $K_+\subset S W_+\subset(1+\eta)K_+$。于是当 $L\to\infty$ 时，$r(W,TS)\to r(K,T)$。\fin
+
+\lab{一个有限例子}取含一个 $1$、$81$ 个 $1/9$ 和 $82$ 个零的向量，以所有变号与置换像的凸包为 $W$。令 $S$ 保留头两个坐标，将余下两组各 $81$ 个坐标分别求和除以 $9$。则第 1 节的 $K\subset SW$，因为它的每个顶点都可这样实现。两块各自的绝对值之和至多 $10/9$，故用第 1 节的 $T$ 有 $r(W,TS)\ge 5(9/10)^2>4$。
+
+
+\sect{4}{正象限投影为单纯形时的最优常数}
+设 $n\ge2$，$d=n+1$。取零和超平面 $H=\{x\in\R^d:\sum_i x_i=0\}$ 和概率单纯形
+\[
+  \Delta=\{y\in[0,\infty)^d:\ \textstyle\sum_i y_i=1\}.
+\]
+对任一包含 $0$ 的 $n$ 维单纯形 $D$，令 $b\in\Delta$ 为原点在其顶点下的重心坐标。将顶点依次映到 $e_i-b$ 的仿射同构保持原点，故可用线性同构归一化为 $D_b=\Delta-b\subset H$。
+
+\lab{定理 4}若 $TK_+=D_b$，则对固定 $b$ 有
+\[
+ r(K,T)\le C_n(b):=\frac{|R_b|}{|\Delta|},
+ \qquad R_b=\Big\{x\in H:\ \sum_{i=1}^d (|x_i|-b_i)_+\le1\Big\}. \tag{5}
+\]
+对每个 $b$ 都能取等。达到等号所需的最小环境维数恰为 $n\cdot\#\{i:b_i>0\}$。在所有 $b$ 中，唯一的最大点是 $\bar b=(1/d,\ldots,1/d)$。记 $C_n=C_n(\bar b)$。
+
+\subh{从三个点的条件到一个不等式}
+令 $w=u+v,\ x=u-v$。由 $D_b=\{u\in H:u_i\ge-b_i\}$，式 (2) 等价于存在 $w\in H$ 使
+\[
+             w_i\ge\max(-b_i,|x_i|-2b_i)=-b_i+(|x_i|-b_i)_+.
+\]
+存在这样的 $w$ 当且仅当右侧下界之和不大于零，因为剩余量可以加到任一个坐标。因此 $\EE(D_b)=R_b$，由式 (3) 得到上界。
+
+\subh{每个有向边方向用一个坐标}
+对每个 $b_i>0$ 以及每个 $j\ne i$ 引入坐标 $y_{ij}$。设
+\[
+ K_b=\Big\{y:\ \sum_{j\ne i}|y_{ij}|\le b_i\ \ (b_i>0)\Big\},
+ \qquad T_b y=\sum_{i,j} y_{ij}(e_j-e_i). \tag{6}
+\]
+正部第 $i$ 块的像是 $b_i(\Delta-e_i)$，它们的和正是 $D_b$。下面证明整个像含 $R_b$。
+
+给定 $x=u-v$，其中 $u,v,u+v\in D_b$。零和向量 $u$ 可写成 $\sum f_{ij}(e_j-e_i)$，$f_{ij}\ge0$，且第 $i$ 行之和是 $u_i^- $。确实，当 $s=\sum_i u_i^->0$ 时取 $f_{ij}=u_i^-u_j^+/s$ 即可，$s=0$ 时全取零。对 $v$ 同样得到 $g$。关键是
+\[
+  \sum_{j\ne i}|f_{ij}-g_{ij}|\le u_i^-+v_i^-
+       =\max\{0,-u_i,-v_i,-u_i-v_i\}\le b_i.
+\]
+因此 $b_i=0$ 的行自动消失，$y=f-g\in K_b$ 且 $T_by=x$。这同时给出了线性分解
+\[
+              R_b=\sum_{i=1}^d b_i\,\conv\{\pm(e_j-e_i):j\ne i\}. \tag{7}
+\]
+
+\sect{5}{为什么不能再少一个坐标}
+\lab{最小维数}设式 (5) 取等。由紧凸体的包含关系及体积相等，$TK=R_b$。固定 $i$ 使 $b_i>0$，并任取 $j\ne i$。取
+\[
+             u=e_i-b,\qquad v=b_i(e_j-e_i),\qquad x=u-v .
+\]
+这三个向量 $u,v,u+v$ 均在 $D_b$，且 $x_i=1$。若 $x=u'-v'$ 也由式 (2) 表示，由 $u'_i\le1-b_i$ 和 $v'_i\ge-b_i$，两者都必须取等。$D_b$ 上第 $i$ 坐标的最大点唯一，所以 $u'=u,\ v'=v$。
+
+取 $z\in K$ 使 $Tz=x$。由上面的唯一性，$Tz^+=u,\ Tz^-=v$。对每个满足 $z^-_\ell>0$ 的坐标，记 $a_\ell=Te_\ell$。逐坐标缩小绝对值仍在 $K$，故 $z^++z^-_\ell e_\ell\in K_+$。因 $u$ 的所有 $k\ne i$ 坐标已经等于 $-b_k$，每个这样的 $a_\ell$ 都满足 $(a_\ell)_k\ge0$（$k\ne i$）。
+
+这些列以正系数加起来是 $v$，因此在 $k\notin\{i,j\}$ 上全为零。又每列在 $H$ 中，至少有一列是 $e_j-e_i$ 的正倍数。不同有向边给出不同射线，各需一个坐标。下界与式 (6) 的构造相同。
+
+\subh{原点的位置}
+由式 (7) 及 Brunn--Minkowski 不等式 [3]，$|R_b|^{1/n}$ 关于 $b$ 是对称凹函数。平均 $b$ 的全部置换可知重心是最大点。若 $b$ 也使体积最大，则任意两个置换像的 Minkowski 平均都取等。由等号条件，它们位似，又等体积且均关于原点对称，故彼此相同。
+
+对任意 $k$，选取 $\theta_k=0$，其他分量为 $\pm1$，并使两种符号都出现。由式 (7)，
+\[
+             \sup_{x\in R_b}\langle x,\theta\rangle
+       =\sum_i b_i\max_j|\theta_j-\theta_i|=2-b_k.
+\]
+所以 $R_b$ 唯一决定 $b$。最大点的所有置换都相等，必有 $b=\bar b$。定理 4 得证。\fin
+
+\subh{平面上的闭式公式}
+当 $d=3$ 时，式 (5) 等价于 $|x_i|\le1$ 及 $x_i-x_j\le 2-b_k$（$i,j,k$ 两两不同）。这是把 $\sum (|x_i|-b_i)_+$ 写成所有带符号子和的最大值，再用 $\sum x_i=0$ 得到的。六边形 $\Delta-\Delta$ 由 $|x_i|\le1$ 给出。每个顶点 $e_i-e_j$ 被切掉一个线性比例为 $b_k$ 的小三角形。取 $(x_i,x_j)$ 为坐标，两直角边长均为 $b_k$，单位单纯形面积为 $1/2$。相邻截角的内部不交，因为 $b_i+b_j\le1$。于是
+\[
+                 C_2(b)=6-2\sum_{i=1}^3 b_i^2,\qquad C_2=\frac{16}{3}. \tag{8}
+\]
+
+\subh{重心情形的顶点数}
+还可直接由式 (7) 数出 $R_{\bar b}$ 的顶点。取一般方向 $\theta$，使最小和最大分量分别唯一地位于 $i,j$，其余分量不等于这两个极值的中点。第 $\ell$ 块选择距 $\theta_\ell$ 最远的极值，符号由大小关系决定。于是 $d$ 倍的支撑点在 $i$ 处小于 $-1$，在 $j$ 处大于 $1$，其余坐标各为 $\pm1$。让其余分量分别落在中点任意一侧，所有符号都能实现。反之，给定 $i,j$ 和这些符号后，各块的选择已唯一确定。每个顶点都可由一般方向暴露，故共有 $d(d-1)2^{d-2}$ 个顶点。
+
+\sect{6}{有限维的精确体积公式}
+\begin{center}\vspace{-6pt}
+\includegraphics[width=.90\linewidth]{tmp/pdfs/cuts.pdf}
+\end{center}\vspace{-9pt}
+\figcap{2}{平面上的 $\Delta-\Delta$ 与 $R_b$。橙色为切掉的区域，数字为相对单纯形的面积比。左、右两图分别至少需要 $4$ 和 $6$ 个坐标。}
+
+\subh{沿各面作锥分解}
+在 $H$ 中取前 $d-1$ 个坐标作为体积坐标，记该测度为 $\mu$。它等于欧氏体积除以 $\sqrt d$，平移后的 $\Delta$ 的测度为 $1/n!$。令 $U_k$ 为 $k$ 个独立 $[0,1]$ 均匀变量之和，且 $U_0=0$。
+
+\lab{命题 5}重心情形的常数有下列有限和表达式，求和中 $p,q\ge1$ 且 $k\ge0$。
+\[
+ C_n=\frac{(d-2)!}{2d^{d-1}}\!
+ \sum_{p+q+k=d}
+ \binom{d}{p,q,k}
+ \frac{2^k(2d-k)}{(p-1)!(q-1)!}
+ \,\E\!\left[(q+U_k)^{p-1}(p+k-U_k)^{q-1}\right]. \tag{9}
+\]
+
+\lab{证明}把 $R_{\bar b}$ 的边界按 $x_i>1/d,\ x_i<-1/d,\ |x_i|<1/d$ 分为三组 $P,Q,Z$，组大小为 $p,q,k$。分界处的低维部分不贡献体积。正负两组必都存在，因为超额之和为 $1$，而单侧的坐标和将超过另一侧的容量。
+
+写 $x_i=1/d+s_i$（$i\in P$），$x_i=-1/d-t_i$（$i\in Q$），$x_i=(1-2u_i)/d$（$i\in Z$）。令 $U=\sum_{i\in Z}u_i$。用零和及超额条件解得
+\[
+         \sum_{i\in P}s_i=(q+U)/d,\qquad
+         \sum_{i\in Q}t_i=(p+k-U)/d .
+\]
+在 $H$ 上用 $h=\sum_{i\in P}x_i-\sum_{i\in Q}x_i$ 换掉一个正组坐标，同时省略一个负组坐标。零和使 $h$ 对被换坐标的导数为 $2$，因此体积元带因子 $1/2$。边界处 $h=(2d-k)/d$，由原点向这个面作锥，体积等于该处关于 $h$ 的截面密度乘 $h/n$，因为截面按 $(n-1)$ 次幂缩放。
+
+固定中间组，剩余两个单纯形的坐标体积分别为上述两个总量的 $p-1$ 次幂和 $q-1$ 次幂，再各除以对应阶乘。中间组换元给出 $(2/d)^k$。乘以分组数及 $n!$，便得式 (9)。\fin
+
+
+\sect{7}{高维增长率与首项系数}
+\lab{定理 6}令
+\[
+ t=\frac{\sqrt5-1}{2},\qquad
+ A=\frac{13+8t}{3},\qquad B=\frac2t-1,\qquad
+ \rho=2(1+1/t)e^{t-1}.
+\]
+当 $d=n+1\to\infty$ 时，有
+\[
+ \boxed{\displaystyle C_n\sim L_n:=\frac{\rho^d}{t\sqrt{2\pi d\, A B}}.} \tag{10}
+\]
+这里 $\rho=3.5737119568\ldots$。特别地，$C_n/2^n$ 以指数速度增大。
+
+\subh{把截面体积写成概率积分}
+令 $g(y)=(|y|-1)_+$，$Z=2(1+1/t)$。由式 (5)，放大 $d$ 倍后的集合和所求比值分别为
+\[
+ Q_d=\Big\{y\in H:\ \sum_i g(y_i)\le d\Big\},
+ \qquad C_n=\frac{(d-1)!}{d^{d-1}}\mu(Q_d).
+\]
+取独立同分布实变量 $Y_i$，密度为 $f(y)=Z^{-1}\exp(-t g(y))$。在 $|Y_i|\le1$ 的条件下，$Y_i$ 在 $[-1,1]$ 上均匀分布。在 $|Y_i|>1$ 的条件下，$|Y_i|-1$ 服从参数 $t$ 的指数分布。两侧总概率为 $1/(1+t)$。记 $Y$ 为一个副本，则
+\[
+ \E g(Y)=\frac1{t(1+t)}=1,\qquad \E Y=0,\qquad
+ \operatorname{Cov}(Y,g(Y))=0.
+\]
+这正是选择 $t$ 的原因。直接积分给出
+\[
+ \E Y^2=\frac{1/3+1/t+2/t^2+2/t^3}{1+1/t}= A,\qquad
+ \operatorname{Var}(g(Y))=\frac{2}{t^2(1+t)}-1=B .
+\]
+令 $S=\sum_iY_i$，$V=\sum_i(g(Y_i)-1)$。用 $I_d$ 表示下式在 $y_d=-\sum_{i<d} y_i$ 上的积分，式中 $V(y)=\sum_i(g(y_i)-1)$。
+\[
+ I_d=\int_{\R^{d-1}} e^{tV(y)}\,\one_{\{V(y)\le0\}}
+                  \prod_{i=1}^d f(y_i)\dd y_1\cdots\dd y_{d-1}.
+\]
+被积函数在区域内等于常数 $Z^{-d}e^{-td}$，因而 $\mu(Q_d)=Z^d e^{td} I_d$。下一节证明
+\[
+                 I_d\sim\frac1{2\pi d\,t\sqrt{AB}}. \tag{11}
+\]
+代回并用 Stirling 公式 $(d-1)!/d^{d-1}\sim\sqrt{2\pi d}\,e^{-d}$，得到式 (10)。
+
+\subh{为何需要单独证明局部极限}
+随机向量 $(Y,g(Y)-1)$ 的分布集中在三条线段或射线上。当全部 $Y_i$ 都落在中间段时，$V=-d$ 有正概率。下节把可能的奇异部分分离，并控制它在指定截面 $S=0$ 上的贡献。
+
+\sect{8}{截面上的局部极限估计}
+按 $Y_i$ 所处的区间 $[-1,1]$、$(1,\infty)$、$(-\infty,-1)$ 标记类型 $0,+,-$。令 $G$ 表示至少两项类型为 $0$ 且至少两项类型为 $+$ 的事件。各类型概率 $p_j$ 都严格为正，所以由二项分布可得 $\Pr(G^c)=O(e^{-cd})$，其中 $c>0$ 可适当选小。
+
+\lab{坏事件}给定任一类型序列，各 $Y_i$ 仍独立，条件密度均不超过 $\max(1/2,t)$。故该序列下 $S$ 在零处的卷积密度也不超过此数。因积分中的权重 $e^{tV}\one_{\{V\le0\}}\le1$，坏事件对 $I_d$ 的贡献为 $O(e^{-cd})$。仅仅知道坏事件概率很小，还不足以直接得到这一截面估计。
+
+\lab{好事件}以 $F_d$ 记 $(S,V)$ 在 $G$ 上的未归一化密度。对每个好类型序列，中间段和正尾段各有一个变量，它们到两维和的线性部分行列式绝对值为 $1$。用它们换元即可在 $S=0$ 上积分。每种还各剩一个同类变量，第二对独立变量再作卷积给出连续密度。因此
+\[
+       I_d=\int_{-\infty}^0 e^{tv} F_d(0,v)\dd v+O(e^{-cd}). \tag{12}
+\]
+具体地，两对变量分别给出有界可积密度，其卷积连续，再对其余变量求平均。在固定 $S=0$ 下消去一个中间段变量，并把一个正尾变量换成 $v$，雅可比仍为 $1$，故上述连续版本可直接用于该截面。
+
+\lab{傅里叶估计}令 $\xi=(s,w)$，$\phi_j(\xi)$ 为单项 $(Y,g(Y)-1)$ 在类型 $j$ 下的特征函数，$\phi=\sum_jp_j\phi_j$，$M=\sum_jp_j|\phi_j|$。有
+\[
+     |\phi_0|=\left|\frac{\sin s}{s}\right|,\qquad
+     |\phi_{\pm}|=\frac{t}{\sqrt{t^2+(w\pm s)^2}} .
+\]
+任意 $\delta>0$ 下，$\sup_{|\xi|\ge\delta}M=r_\delta<1$，因为 $M\to1$ 强制 $s\to0$ 且 $w+s\to0$。好序列中标出两个中间项与两个正尾项，先取各项模再对余项求和，得到
+\[
+      |\widehat F_d|\le d^4|\phi_0|^2|\phi_+|^2 M^{d-4}.
+\]
+前两个平方因子的乘积在 $\R^2$ 可积（变元取 $s,w+s$）。因此球外积分为 $O(d^4 r_\delta^{d-4})$。小球内有 $|\widehat F_d-\phi^d|\le\Pr(G^c)$。由第 7 节的矩计算，
+\[
+ \phi(s,w)=1-\tfrac12(As^2+Bw^2)+o(|\xi|^2),\qquad
+ |\phi(\xi)|\le e^{-c'|\xi|^2}
+\]
+在充分小的球内成立。令 $\xi=\zeta/\sqrt d$ 并用控制收敛，此时误差项 $\Pr(G^c)$ 在放大后的小球上的积分至多为 $\pi d\delta^2\Pr(G^c)$。结合上面的球外估计，得 $\widehat F_d(\zeta/\sqrt d)$ 在 $L^1(\R^2)$ 中趋于 $\exp(-(A\zeta_1^2+B\zeta_2^2)/2)$。傅里叶反演遂给出对 $v$ 一致的估计
+\[
+              d F_d(0,v)=\frac{e^{-v^2/(2dB)}}{2\pi\sqrt{AB}}+o(1).
+\]
+乘以 $e^{tv}$ 在负半轴上积分，式 (12) 就给出式 (11)。定理 6 得证。\fin
+
+\sect{9}{一般上界、数值复核与待解问题}
+\lab{推论 7}对每个 $n\ge2$，一般常数 $\B_n$ 满足
+\[
+        C_n\le \B_n<\binom{2n}{n},
+        \qquad
+        \rho\le \lim_{n\to\infty}\B_n^{1/n}\le4. \tag{13}
+\]
+\lab{证明}式 (2) 给出 $\EE(D)\subset D-D$。由 Rogers--Shephard 不等式 [2]，右端比值至多是中央二项式系数，且取等要求 $D$ 为单纯形。由定理 2，若一般上界取等，就能选这样的极值体 $D_b$。取 $b_k>0$，并取不同的 $i,j$ 都异于 $k$。向量 $e_i-e_j$ 属于 $D_b-D_b$，但它在式 (5) 中的超额之和为 $2-b_i-b_j>1$。所以体积必严格小于上界。下界来自定理 4。
+
+直积使比值相乘，从而 $\B_{n+r}\ge\B_n\B_r$。对 $\log\B_n$ 用超可加数列引理，得到 $n$ 次根的极限存在。由定理 6 和 $\binom{2n}{n}\le4^n$ 得第二式。\fin
+
+\subh{可复核的计算}
+在式 (9) 中利用 $p+q+k=d$，把 $(p+k-U_k)^{q-1}$ 按 $q+U_k$ 展开，再逐次积分，使用
+\[
+      \E(q+U_k)^j=\frac{j!}{(j+k)!}
+               \sum_{\ell=0}^k(-1)^{k-\ell}\binom{k}{\ell}(q+\ell)^{j+k}.
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+$n$ & $2$ & $3$ & $4$ & $5$ & $12$ & $36$\\
+\midrule
+$C_n$ & $16/3$ & $127/8$ & $6208/125$ & $103561/648$ & $780608.07$ & $8.55545\cdot10^{18}$\\
+$C_n^{1/n}$ & $2.3094$ & $2.5133$ & $2.6547$ & $2.7588$ & $3.0977$ & $3.3566$\\
+$C_n/L_n$ & $1.1467$ & $1.1028$ & $1.0794$ & $1.0647$ & $1.0282$ & $1.0096$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+随附 \texttt{verify.py} 用有理数复算平面例子和式 (9)。加上 \texttt{--hulls} 会另从式 (7) 构造凸包，在 $2\le n\le5$ 与浮点体积作交叉检查。数值部分不参与上述证明。
+
+\subh{结论的范围}
+第 1 节否定 [1] 的猜想 3。其猜想 2 限定 $K$ 为单个 $\ell_q$ 球，本文的反例不属于这一类。式 (13) 留下的问题是，一般凸体能否超过单纯形情形的 $C_n$，甚至能否提高其指数增长率。本文并未证明 $\B_2=16/3$。
+
+\subh{参考文献}
+{\small
+[1] M. Fradelizi, A. Manui, M. Meyer and C. S. Ndiaye. \textit{$L_p$-Rogers--Shephard type inequalities for $L_p$-zonoids and symmetric bodies}. 2026. \href{https://arxiv.org/pdf/2607.03582}{arXiv:2607.03582v1}, pp.~3--4.\par
+[2] C. A. Rogers and G. C. Shephard. The difference body of a convex body. \textit{Archiv der Mathematik} \textbf{8} (1957), 220--233. \href{https://doi.org/10.1007/BF01899997}{doi:10.1007/BF01899997}.\par
+[3] R. Schneider. \textit{Convex Bodies: The Brunn--Minkowski Theory}. 2nd ed., Cambridge University Press, 2014.\\ \href{https://doi.org/10.1017/CBO9781139003858}{doi:10.1017/CBO9781139003858}.\par}
+\vspace{2pt}
+{\footnotesize\sffamily\color{slate}本研究手稿由 OpenAI Codex 生成，尚未经过独立同行评审。公开文献检索不能确立发现优先权。\par}
+
+\end{document}
